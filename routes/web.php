@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\KitchenController;
+use App\Http\Controllers\KitchenOrderController;
 use App\Http\Controllers\MenuItemController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
@@ -40,6 +44,36 @@ Route::middleware('auth')->group(function () {
         Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->name('invoices.show');
         Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->name('invoices.print');
         Route::get('/invoices/{invoice}/receipt', [InvoiceController::class, 'receipt'])->name('invoices.receipt');
+    });
+
+    // Waiter Orders (Admin, Cashier, Waiter)
+    Route::middleware('role:admin,cashier,waiter')->group(function () {
+        Route::get('/orders', [KitchenOrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/create', [KitchenOrderController::class, 'create'])->name('orders.create');
+        Route::post('/orders', [KitchenOrderController::class, 'store'])->name('orders.store');
+        Route::get('/orders/{order}', [KitchenOrderController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{order}/serve', [KitchenOrderController::class, 'serve'])->name('orders.serve');
+        Route::post('/orders/{order}/cancel', [KitchenOrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('/orders/{order}/bill', [KitchenOrderController::class, 'bill'])->name('orders.bill');
+
+        Route::get('/notifications/count', [KitchenOrderController::class, 'notificationsCount'])->name('notifications.count');
+        Route::get('/notifications/list', [KitchenOrderController::class, 'notificationsList'])->name('notifications.list');
+        Route::post('/notifications/{notification}/read', [KitchenOrderController::class, 'markNotificationRead'])->name('notifications.read');
+        Route::post('/notifications/read-all', [KitchenOrderController::class, 'readAllNotifications'])->name('notifications.read_all');
+    });
+
+    // Kitchen Display System (Admin, Kitchen Staff)
+    Route::middleware('role:admin,kitchen_staff')->group(function () {
+        Route::get('/kitchen', [KitchenController::class, 'index'])->name('kitchen.index');
+        Route::post('/kitchen/{order}/prepare', [KitchenController::class, 'prepare'])->name('kitchen.prepare');
+        Route::post('/kitchen/{order}/ready', [KitchenController::class, 'ready'])->name('kitchen.ready');
+        Route::get('/kitchen/stats', [KitchenController::class, 'stats'])->name('kitchen.stats');
+    });
+
+    // Cashier Billing — orders ready for payment (Admin, Cashier)
+    Route::middleware('role:admin,cashier')->group(function () {
+        Route::get('/billing/ready', [BillingController::class, 'index'])->name('billing.ready');
+        Route::post('/billing/{order}/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
     });
 
     // Inventory & Stock Management (Admin, Stock Manager)
