@@ -12,6 +12,7 @@ class Payment extends Model
         'invoice_id',
         'payment_method',
         'amount',
+        'cash_received',
         'status',
         'transaction_reference',
         'user_id',
