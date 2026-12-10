@@ -222,9 +222,6 @@
                     <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('orders.*') ? 'bg-blue-50 text-blue-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-500"></i>
                         <span>Waiter Orders</span>
-                        @if($unreadNotifications > 0)
-                        <span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-[10px] font-bold text-white">{{ $unreadNotifications }}</span>
-                        @endif
                     </a>
                     @endif
 
@@ -440,6 +437,19 @@
                 });
             }
 
+            // Notification sound
+            const notificationSound = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+            let lastNotificationCount = 0;
+
+            function playNotificationSound() {
+                try {
+                    notificationSound.currentTime = 0;
+                    notificationSound.play().catch(err => console.log('Sound play blocked:', err));
+                } catch (err) {
+                    console.log('Sound error:', err);
+                }
+            }
+
             // Mobile menu toggle
             const mobileBtn = document.getElementById('mobile-menu-btn');
             const drawer = document.getElementById('mobile-drawer');
@@ -504,11 +514,11 @@
                     const data = await res.json();
                     const count = data.count || 0;
                     
-                    // Update badge in sidebar
-                    const sidebarBadge = document.querySelector('a[href*="/orders"] .bg-rose-500');
-                    if (sidebarBadge) {
-                        sidebarBadge.textContent = count;
+                    // Play sound on new notification
+                    if (count > lastNotificationCount && lastNotificationCount > 0) {
+                        playNotificationSound();
                     }
+                    lastNotificationCount = count;
                     
                     // Update bell indicator
                     const bellDot = document.querySelector('#notification-btn .bg-rose-500');
