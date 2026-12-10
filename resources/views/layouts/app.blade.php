@@ -440,11 +440,18 @@
             // Notification sound
             const notificationSound = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
             let lastNotificationCount = 0;
+            let hasInitialized = false;
 
             function playNotificationSound() {
                 try {
                     notificationSound.currentTime = 0;
-                    notificationSound.play().catch(err => console.log('Sound play blocked:', err));
+                    const playPromise = notificationSound.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(err => {
+                            // Autoplay blocked - user needs to interact first
+                            console.log('Sound play blocked by browser, user interaction required');
+                        });
+                    }
                 } catch (err) {
                     console.log('Sound error:', err);
                 }
@@ -514,8 +521,8 @@
                     const data = await res.json();
                     const count = data.count || 0;
                     
-                    // Play sound on new notification
-                    if (count > lastNotificationCount && lastNotificationCount > 0) {
+                    // Play sound on new notification (first time or increase)
+                    if (count > 0 && count > lastNotificationCount) {
                         playNotificationSound();
                     }
                     lastNotificationCount = count;
@@ -572,7 +579,7 @@
                 }
             }
 
-            setInterval(loadNotifications, 10000);
+            setInterval(loadNotifications, 3000);
             loadNotifications();
         });
     </script>
