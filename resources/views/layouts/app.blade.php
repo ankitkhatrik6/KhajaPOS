@@ -158,10 +158,12 @@
         <aside id="sidebar" class="w-64 bg-white border-r border-slate-200 flex-shrink-0 hidden md:flex flex-col justify-between overflow-y-auto no-print">
             <div class="p-4 space-y-6">
                 <nav class="space-y-1">
+                    @if($isAdmin)
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('dashboard') ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <i data-lucide="layout-dashboard" class="w-5 h-5 text-indigo-500"></i>
                         <span>Dashboard</span>
                     </a>
+                    @endif
 
                     @if($canUsePos)
                     <a href="{{ route('pos.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('pos.*') ? 'bg-emerald-600 text-white font-semibold shadow-sm' : 'text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800' }}">
@@ -347,10 +349,12 @@
                     </button>
                 </div>
                 <nav class="mt-4 space-y-1">
+                    @if($isAdmin)
                     <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100">
                         <i data-lucide="layout-dashboard" class="w-5 h-5 text-indigo-500"></i>
                         <span>Dashboard</span>
                     </a>
+                    @endif
                     @if($canUsePos)
                     <a href="{{ route('pos.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
                         <i data-lucide="shopping-cart" class="w-5 h-5"></i>
