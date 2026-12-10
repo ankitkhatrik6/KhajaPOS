@@ -61,7 +61,7 @@
                     </button>
                     <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 group">
                         <img src="/logo.png" alt="KhajaPOS" class="w-10 h-10 object-contain shrink-0">
-                        <div>
+                        <div class="hidden sm:flex flex-col">
                             <span class="text-base font-bold tracking-tight text-slate-900 block leading-tight">
                                 KhajaPOS
                             </span>
@@ -342,11 +342,18 @@
                 <div class="flex items-center justify-between pb-4 border-b border-slate-200">
                     <div class="flex items-center space-x-2">
                         <img src="/logo.png" alt="KhajaPOS" class="w-8 h-8 object-contain shrink-0">
-                        <span class="font-bold text-slate-900 text-sm">KhajaPOS</span>
                     </div>
                     <button type="button" id="close-drawer-btn" class="p-1.5 text-slate-500 hover:text-slate-800">
                         <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
+                </div>
+                <div class="mt-2 flex flex-col items-center text-center">
+                    <span class="text-xs font-semibold text-slate-600">
+                        {{ now()->setTimezone('Asia/Kathmandu')->format('l, d M Y') }}
+                    </span>
+                    <span class="text-xs text-slate-400 font-mono">
+                        {{ now()->setTimezone('Asia/Kathmandu')->format('h:i A') }}
+                    </span>
                 </div>
                 <nav class="mt-4 space-y-1">
                     @if($isAdmin)
