@@ -41,8 +41,14 @@
         $isAdmin = $userRole->isAdmin();
         $isCashier = $userRole->isCashier();
         $isStockManager = $userRole->isStockManager();
+        $isWaiter = $userRole->isWaiter();
+        $isKitchenStaff = $userRole->isKitchenStaff();
         $canUsePos = $isAdmin || $isCashier;
         $canManageStock = $isAdmin || $isStockManager;
+        $canTakeOrders = $isAdmin || $isCashier || $isWaiter;
+        $canUseKitchen = $isAdmin || $isKitchenStaff;
+        $canBillOrders = $isAdmin || $isCashier;
+        $unreadNotifications = $userRole->unreadNotifications()->count();
     @endphp
     <!-- Top Navbar (light) -->
     <header class="bg-white text-slate-800 sticky top-0 z-40 border-b border-slate-200 shadow-sm no-print">
@@ -88,10 +94,40 @@
                         </span>
                     </div>
 
+                    <!-- Notification Bell -->
+                    <div class="relative">
+                        <button type="button" id="notification-btn" class="w-10 h-10 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            @if($unreadNotifications > 0)
+                            <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white"></span>
+                            @endif
+                        </button>
+                        
+                        <!-- Notification Dropdown -->
+                        <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 rounded-lg shadow-lg bg-white ring-1 ring-slate-200 border border-slate-100 z-50 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-100 bg-slate-50">
+                                <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Notifications</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">You have <span id="unread-count">{{ $unreadNotifications }}</span> unread</p>
+                            </div>
+                            <div id="notification-list" class="max-h-60 overflow-y-auto">
+                                @if($unreadNotifications > 0)
+                                <div class="px-3 py-2 text-center text-slate-400 text-xs">Loading notifications...</div>
+                                @else
+                                <div class="px-4 py-6 text-center">
+                                    <i data-lucide="bell-off" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+                                    <p class="text-xs text-slate-500">No new notifications</p>
+                                </div>
+                                @endif
+                            </div>
+                            <div class="px-4 py-3 border-t border-slate-100 bg-slate-50">
+                                <a href="{{ route('orders.index') }}" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-emerald-600 rounded-lg transition">View All Orders</a>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- User Menu -->
-                    <div class="relative inline-block text-left" id="role-switcher-dropdown">
                         <button type="button" id="role-dropdown-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition shadow-sm">
-                            <span class="w-2 h-2 rounded-full {{ auth()->user()->isAdmin() ? 'bg-indigo-500' : (auth()->user()->isCashier() ? 'bg-emerald-500' : 'bg-amber-500') }}"></span>
+                            <span class="w-2 h-2 rounded-full {{ auth()->user()->isAdmin() ? 'bg-indigo-500' : (auth()->user()->isCashier() ? 'bg-emerald-500' : (auth()->user()->isWaiter() ? 'bg-blue-500' : (auth()->user()->isKitchenStaff() ? 'bg-orange-500' : 'bg-amber-500'))) }}"></span>
                             <span>{{ auth()->user()->role->name ?? 'Staff' }}</span>
                             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
                         </button>
@@ -175,6 +211,34 @@
                     <a href="{{ route('invoices.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('invoices.*') ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                         <i data-lucide="file-text" class="w-5 h-5 text-sky-500"></i>
                         <span>Invoices & Receipts</span>
+                    </a>
+                    @endif
+
+                    @if($canTakeOrders)
+                    <div class="pt-3 pb-1">
+                        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Waiter & Kitchen</p>
+                    </div>
+
+                    <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('orders.*') ? 'bg-blue-50 text-blue-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-500"></i>
+                        <span>Waiter Orders</span>
+                        @if($unreadNotifications > 0)
+                        <span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-[10px] font-bold text-white">{{ $unreadNotifications }}</span>
+                        @endif
+                    </a>
+                    @endif
+
+                    @if($canUseKitchen)
+                    <a href="{{ route('kitchen.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('kitchen.*') ? 'bg-orange-50 text-orange-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
+                        <span>Kitchen Display</span>
+                    </a>
+                    @endif
+
+                    @if($canBillOrders)
+                    <a href="{{ route('billing.ready') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition {{ request()->routeIs('billing.*') ? 'bg-indigo-50 text-indigo-800 font-semibold' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <i data-lucide="credit-card" class="w-5 h-5 text-indigo-500"></i>
+                        <span>Ready for Billing</span>
                     </a>
                     @endif
 
@@ -318,6 +382,25 @@
                         <span>Invoices</span>
                     </a>
                     @endif
+
+                    @if($canTakeOrders)
+                    <a href="{{ route('orders.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-500"></i>
+                        <span>Waiter Orders</span>
+                    </a>
+                    @endif
+                    @if($canUseKitchen)
+                    <a href="{{ route('kitchen.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100">
+                        <i data-lucide="flame" class="w-5 h-5 text-orange-500"></i>
+                        <span>Kitchen Display</span>
+                    </a>
+                    @endif
+                    @if($canBillOrders)
+                    <a href="{{ route('billing.ready') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100">
+                        <i data-lucide="credit-card" class="w-5 h-5 text-indigo-500"></i>
+                        <span>Ready for Billing</span>
+                    </a>
+                    @endif
                     @if($canManageStock)
                     <a href="{{ route('reports.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-slate-100">
                         <i data-lucide="bar-chart-2" class="w-5 h-5 text-violet-500"></i>
@@ -383,6 +466,104 @@
             if (closeBtn && drawer) {
                 closeBtn.addEventListener('click', closeDrawer);
             }
+
+            // Notification System
+            const notificationBtn = document.getElementById('notification-btn');
+            const notificationDropdown = document.getElementById('notification-dropdown');
+            const notificationList = document.getElementById('notification-list');
+            const unreadCountEl = document.getElementById('unread-count');
+
+            if (notificationBtn && notificationDropdown) {
+                notificationBtn.addEventListener('click', async function(e) {
+                    e.stopPropagation();
+                    notificationDropdown.classList.toggle('hidden');
+                    if (!notificationDropdown.classList.contains('hidden')) {
+                        // Mark all notifications as read when opening dropdown
+                        await fetch('{{ route('notifications.read_all') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+                        loadNotificationList();
+                    }
+                });
+                document.addEventListener('click', function() {
+                    notificationDropdown.classList.add('hidden');
+                });
+            }
+
+            // Poll for unread notifications every 10 seconds
+            async function loadNotifications() {
+                try {
+                    const res = await fetch('{{ route('notifications.count') }}', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const data = await res.json();
+                    const count = data.count || 0;
+                    
+                    // Update badge in sidebar
+                    const sidebarBadge = document.querySelector('a[href*="/orders"] .bg-rose-500');
+                    if (sidebarBadge) {
+                        sidebarBadge.textContent = count;
+                    }
+                    
+                    // Update bell indicator
+                    const bellDot = document.querySelector('#notification-btn .bg-rose-500');
+                    if (count > 0) {
+                        if (!bellDot) {
+                            notificationBtn.insertAdjacentHTML('beforeend', '<span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-white"></span>');
+                        }
+                    } else if (bellDot) {
+                        bellDot.remove();
+                    }
+
+                    // Update header count text
+                    if (unreadCountEl) unreadCountEl.textContent = count;
+
+                    // If dropdown is open, load list
+                    if (!notificationDropdown.classList.contains('hidden')) {
+                        loadNotificationList();
+                    }
+                } catch (err) {
+                    console.error('Notification poll failed:', err);
+                }
+            }
+
+            async function loadNotificationList() {
+                try {
+                    const res = await fetch('{{ route('notifications.list') }}', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const notifications = await res.json();
+                    
+                    if (!notifications || notifications.length === 0) {
+                        notificationList.innerHTML = '<div class="px-4 py-6 text-center"><i data-lucide="bell-off" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i><p class="text-xs text-slate-500">No new notifications</p></div>';
+                        if (window.lucide) lucide.createIcons();
+                        return;
+                    }
+
+                    notificationList.innerHTML = notifications.map(n => `
+                        <div class="p-3 border-b border-slate-50/60 ${!n.is_read ? 'bg-amber-50' : ''} hover:bg-slate-50 cursor-pointer group" onclick="window.location.href='${n.url || '#'}'">
+                            <div class="flex justify-between items-start mb-1">
+                                <h4 class="text-xs font-bold text-slate-800 group-hover:text-emerald-600">${n.title}</h4>
+                                <span class="text-[10px] text-slate-400">${new Date(n.created_at).toLocaleTimeString('en-US', {hour: '2-digit', minute:'2-digit'})}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mb-2">${n.message}</p>
+                            ${n.url ? '<div class="w-full"><button class="w-full px-3 py-1.5 text-xs font-medium text-emerald-600 hover:bg-emerald-50 rounded-lg transition">View Details</button></div>' : ''}
+                        </div>
+                    `).join('');
+                    
+                    if (window.lucide) lucide.createIcons();
+                } catch (err) {
+                    console.error('Notification list load failed:', err);
+                }
+            }
+
+            setInterval(loadNotifications, 10000);
+            loadNotifications();
         });
     </script>
     @stack('scripts')

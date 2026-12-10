@@ -41,13 +41,52 @@ class DatabaseSeeder extends Seeder
             'description' => 'Inventory and Stock Controller managing restocks, damages, and stock audits.',
         ]);
 
-        // 2. Users — single administrator account
+        $waiterRole = Role::create([
+            'name' => 'Waiter',
+            'slug' => 'waiter',
+            'description' => 'Takes customer orders and sends them to the kitchen. Tracks order status from preparation to billing.',
+        ]);
+
+        $kitchenRole = Role::create([
+            'name' => 'Kitchen Staff',
+            'slug' => 'kitchen_staff',
+            'description' => 'Prepares kitchen orders and marks them ready for waiters to serve.',
+        ]);
+
+        // 2. Users — default staff accounts
         $adminUser = User::create([
             'name' => 'Administrator',
             'email' => 'admin@khajapos.com',
             'phone' => '+977-9841234567',
             'password' => Hash::make('KhajaPOS@123'),
             'role_id' => $adminRole->id,
+            'is_active' => true,
+        ]);
+
+        $waiterUser = User::create([
+            'name' => 'Ramesh Waiter',
+            'email' => 'waiter@khajapos.com',
+            'phone' => '+977-9841234568',
+            'password' => Hash::make('Waiter@123'),
+            'role_id' => $waiterRole->id,
+            'is_active' => true,
+        ]);
+
+        $kitchenUser = User::create([
+            'name' => 'Sita Kitchen',
+            'email' => 'kitchen@khajapos.com',
+            'phone' => '+977-9841234569',
+            'password' => Hash::make('Kitchen@123'),
+            'role_id' => $kitchenRole->id,
+            'is_active' => true,
+        ]);
+
+        $cashierUser = User::create([
+            'name' => 'Cashier Staff',
+            'email' => 'cashier@khajapos.com',
+            'phone' => '+977-9841234570',
+            'password' => Hash::make('Cashier@123'),
+            'role_id' => $cashierRole->id,
             'is_active' => true,
         ]);
 

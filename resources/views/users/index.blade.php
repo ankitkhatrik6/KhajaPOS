@@ -7,7 +7,7 @@
     <div class="flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Staff & Roles Management</h1>
-            <p class="text-sm text-slate-500">Manage user accounts and role permissions (Admin, Cashier, Stock Manager).</p>
+            <p class="text-sm text-slate-500">Manage user accounts and role permissions (Admin, Cashier, Stock Manager, Waiter, Kitchen Staff).</p>
         </div>
         <button type="button" id="btn-create-user" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition">
             <i data-lucide="user-plus" class="w-4 h-4"></i>
@@ -39,7 +39,9 @@
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold 
                                 {{ $u->role->slug === 'admin' ? 'bg-indigo-50 text-indigo-700' : '' }}
                                 {{ $u->role->slug === 'cashier' ? 'bg-emerald-50 text-emerald-700' : '' }}
-                                {{ $u->role->slug === 'stock_manager' ? 'bg-amber-50 text-amber-700' : '' }}">
+                                {{ $u->role->slug === 'stock_manager' ? 'bg-amber-50 text-amber-700' : '' }}
+                                {{ $u->role->slug === 'waiter' ? 'bg-blue-50 text-blue-700' : '' }}
+                                {{ $u->role->slug === 'kitchen_staff' ? 'bg-orange-50 text-orange-700' : '' }}">
                                 {{ $u->role->name ?? 'None' }}
                             </span>
                         </td>

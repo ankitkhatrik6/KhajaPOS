@@ -44,6 +44,21 @@ class User extends Authenticatable
         return $this->hasMany(Sale::class);
     }
 
+    public function kitchenOrders(): HasMany
+    {
+        return $this->hasMany(KitchenOrder::class, 'waiter_id');
+    }
+
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(Notification::class);
+    }
+
+    public function unreadNotifications(): HasMany
+    {
+        return $this->hasMany(Notification::class)->unread();
+    }
+
     public function inventoryTransactions(): HasMany
     {
         return $this->hasMany(InventoryTransaction::class);
@@ -62,6 +77,31 @@ class User extends Authenticatable
     public function isStockManager(): bool
     {
         return $this->role && $this->role->slug === 'stock_manager';
+    }
+
+    public function isWaiter(): bool
+    {
+        return $this->role && $this->role->slug === 'waiter';
+    }
+
+    public function isKitchenStaff(): bool
+    {
+        return $this->role && $this->role->slug === 'kitchen_staff';
+    }
+
+    public function canTakeOrders(): bool
+    {
+        return $this->isAdmin() || $this->isCashier() || $this->isWaiter();
+    }
+
+    public function canUseKitchen(): bool
+    {
+        return $this->isAdmin() || $this->isKitchenStaff();
+    }
+
+    public function canBillOrders(): bool
+    {
+        return $this->isAdmin() || $this->isCashier();
     }
 
     public function scopeActive($query)
