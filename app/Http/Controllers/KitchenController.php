@@ -21,10 +21,6 @@ class KitchenController extends Controller
             return redirect()->back()->with('error', 'You do not have access to the kitchen display.');
         }
 
-        // Mark all kitchen order notifications as read when kitchen staff views the KDS
-        $user->notifications()->where('type', 'kitchen_order')->where('is_read', false)
-            ->update(['is_read' => true, 'read_at' => now()]);
-
         $query = KitchenOrder::with(['waiter', 'items.menuItem'])->active()->latest();
 
         $filter = $request->get('filter', 'pending');
