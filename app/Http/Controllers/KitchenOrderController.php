@@ -31,8 +31,14 @@ class KitchenOrderController extends Controller
         $user = Auth::user();
         $query = KitchenOrder::with(['waiter', 'items.menuItem', 'sale']);
 
+        // Waiters can only see their own orders
         if ($user->isWaiter()) {
             $query->forWaiter($user);
+        }
+
+        // Kitchen staff and cashier see all active orders (not billed)
+        if (!$user->isAdmin()) {
+            $query->whereNotIn('status', ['billed', 'cancelled']);
         }
 
         if ($request->filled('status')) {
@@ -48,7 +54,7 @@ class KitchenOrderController extends Controller
         }
 
         $orders = $query->latest()->paginate(15)->withQueryString();
-        $statuses = ['pending', 'preparing', 'ready', 'served', 'billed', 'cancelled'];
+        $statuses = ['pending', 'preparing', 'ready', 'served'];
 
         return view('orders.index', compact('orders', 'statuses', 'user'));
     }
@@ -165,6 +171,7 @@ class KitchenOrderController extends Controller
         $order->load(['waiter', 'items.menuItem', 'sale', 'waiter.notifications']);
         $user = Auth::user();
 
+        // Waiters can only see their own orders
         if ($user->isWaiter() && $order->waiter_id !== $user->id) {
             return back()->with('error', 'You do not have permission to view this order.');
         }

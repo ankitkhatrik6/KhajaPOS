@@ -46,8 +46,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/invoices/{invoice}/receipt', [InvoiceController::class, 'receipt'])->name('invoices.receipt');
     });
 
-    // Waiter Orders (Admin, Cashier, Waiter)
-    Route::middleware('role:admin,cashier,waiter')->group(function () {
+    // Waiter Orders (Admin, Cashier, Waiter, Kitchen Staff)
+    Route::middleware('role:admin,cashier,waiter,kitchen_staff')->group(function () {
         Route::get('/orders', [KitchenOrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/create', [KitchenOrderController::class, 'create'])->name('orders.create');
         Route::post('/orders', [KitchenOrderController::class, 'store'])->name('orders.store');
