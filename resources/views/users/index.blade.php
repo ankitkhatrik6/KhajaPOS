@@ -68,8 +68,7 @@
                                         {{ $u->is_active ? 'Deactivate' : 'Activate' }}
                                     </button>
                                 </form>
-                                <form action="{{ route('users.destroy', $u->id) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('Permanently remove {{ $u->name }}? This cannot be undone. Users with sales history and the last active admin cannot be removed.');">
+                                <form action="{{ route('users.destroy', $u->id) }}" method="POST" class="inline" onclick="return confirmSweet('Permanently remove {{ $u->name }}? This cannot be undone. Users with sales history and the last active admin cannot be removed.', 'Delete Staff Member?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1.5 rounded text-rose-500 hover:bg-rose-50" title="Permanently remove user">

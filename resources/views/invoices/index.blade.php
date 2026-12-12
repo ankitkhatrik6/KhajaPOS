@@ -88,8 +88,7 @@
                                     <span>Receipt</span>
                                 </a>
                                 @if(auth()->user()->isAdmin())
-                                <form action="{{ route('invoices.destroy', $invoice->id) }}" method="POST" class="inline"
-                                      onsubmit="return confirm('Delete invoice {{ $invoice->invoice_number }}? The linked sale, its line items and payments will also be permanently removed. This cannot be undone.');">
+                                <form action="{{ route('invoices.destroy', $invoice->id) }}" method="POST" class="inline" onclick="return confirmSweet('Delete invoice {{ $invoice->invoice_number }}? The linked sale, its line items and payments will also be permanently removed. This cannot be undone.', 'Delete Invoice?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-1.5 rounded text-rose-500 hover:bg-rose-50" title="Permanently delete invoice (admin only)">
