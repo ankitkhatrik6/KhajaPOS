@@ -434,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Clear cart
     document.getElementById('clear-cart-btn').addEventListener('click', function() {
-        if (cart.length > 0 && confirm('Are you sure you want to clear the active cart?')) {
+        if (cart.length > 0 && await confirmSweet('Are you sure you want to clear the active cart?', 'Clear Cart?')) {
             cart = [];
             renderCart();
         }

@@ -113,7 +113,7 @@
 
             <div class="p-4 border-t border-slate-100 bg-slate-50">
                 @if($order->status === 'pending')
-                <form method="POST" action="{{ route('kitchen.prepare', $order) }}" class="inline" onsubmit="return confirm('Start preparing this order?')">
+                <form method="POST" action="{{ route('kitchen.prepare', $order) }}" class="inline" onclick="return confirmSweet('Start preparing this order?', 'Prepare Order?')">
                     @csrf
                     <button type="submit" class="w-full py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 group">
                         <i data-lucide="play" class="w-4 h-4"></i>
@@ -121,7 +121,7 @@
                     </button>
                 </form>
                 @elseif($order->status === 'preparing')
-                <form method="POST" action="{{ route('kitchen.ready', $order) }}" class="inline" onsubmit="return confirm('Mark this order as ready?')">
+                <form method="POST" action="{{ route('kitchen.ready', $order) }}" class="inline" onclick="return confirmSweet('Mark this order as ready?', 'Mark Ready?')">
                     @csrf
                     <button type="submit" class="w-full py-3 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 group">
                         <i data-lucide="check-circle" class="w-4 h-4"></i>

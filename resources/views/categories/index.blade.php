@@ -47,7 +47,7 @@
                         Edit
                     </button>
                     @if($category->menu_items_count == 0 && $category->inventory_items_count == 0)
-                    <form action="{{ route('categories.destroy', $category->id) }}" method="POST" onsubmit="return confirm('Delete this category?')">
+                    <form action="{{ route('categories.destroy', $category->id) }}" method="POST" onclick="return confirmSweet('Delete this category?', 'Delete Category?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="text-xs text-rose-500 hover:text-rose-700">Delete</button>

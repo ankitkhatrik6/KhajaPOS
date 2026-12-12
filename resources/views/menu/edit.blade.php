@@ -83,7 +83,7 @@
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center justify-between">
         <p class="text-xs text-slate-400">Deleting removes the item from the POS menu. Historical sales are kept on file.</p>
-        <form action="{{ route('menu.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Delete this menu item?')">
+        <form action="{{ route('menu.destroy', $item->id) }}" method="POST" onclick="return confirmSweet('Delete {{ $item->name }}? Historical sales will be kept.', 'Delete Menu Item?')">
             @csrf
             @method('DELETE')
             <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1">

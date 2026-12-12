@@ -25,6 +25,8 @@
     </script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         [x-cloak] { display: none !important; }
         @media print {
@@ -291,42 +293,6 @@
 
         <!-- Main Content Area -->
         <main class="flex-1 overflow-y-auto bg-slate-50 flex flex-col">
-            <!-- Flash Alerts -->
-            <div class="p-4 sm:px-6 lg:px-8 pb-0 no-print">
-                @if(session('success'))
-                <div class="mb-4 rounded-lg bg-emerald-50 p-4 border border-emerald-200 flex items-start gap-3 text-emerald-800">
-                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5"></i>
-                    <div class="flex-1 text-sm font-medium">{{ session('success') }}</div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                @endif
-
-                @if(session('error'))
-                <div class="mb-4 rounded-lg bg-rose-50 p-4 border border-rose-200 flex items-start gap-3 text-rose-800">
-                    <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5"></i>
-                    <div class="flex-1 text-sm font-medium">{{ session('error') }}</div>
-                    <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-                @endif
-
-                @if($errors->any())
-                <div class="mb-4 rounded-lg bg-rose-50 p-4 border border-rose-200 text-rose-800">
-                    <div class="flex items-center gap-2 font-semibold text-sm mb-1">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i>
-                        <span>Please correct the errors below:</span>
-                    </div>
-                    <ul class="list-disc list-inside text-xs space-y-0.5 ml-1">
-                        @foreach($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-                @endif
-            </div>
 
             <!-- Page Body -->
             <div class="flex-1 p-4 sm:p-6 lg:p-8">
@@ -434,6 +400,49 @@
             if (window.lucide) {
                 lucide.createIcons();
             }
+
+            // SweetAlert2 Toast for flash messages
+            const sweetToast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true,
+                didOpen: (toast) => {
+                    toast.onmouseenter = Swal.stopTimer;
+                    toast.onmouseleave = Swal.resumeTimer;
+                }
+            });
+
+            // Show success toast
+            @if(session('success'))
+                sweetToast.fire({
+                    icon: 'success',
+                    title: '{{ session('success') }}'
+                });
+            @endif
+
+            // Show error toast
+            @if(session('error'))
+                sweetToast.fire({
+                    icon: 'error',
+                    title: '{{ session('error') }}'
+                });
+            @endif
+
+            // SweetAlert confirm helper for form submissions
+            window.confirmSweet = async (message, title = 'Are you sure?') => {
+                const result = await Swal.fire({
+                    title: title,
+                    text: message,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Yes, proceed',
+                    cancelButtonText: 'Cancel'
+                });
+                return result.isConfirmed;
+            };
 
             // Role dropdown toggle
             const roleBtn = document.getElementById('role-dropdown-btn');

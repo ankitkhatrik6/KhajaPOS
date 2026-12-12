@@ -160,8 +160,8 @@ document.addEventListener('DOMContentLoaded', function() {
         totalEl.textContent = 'Rs. ' + total.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     }
 
-    document.getElementById('clear-order-btn').addEventListener('click', function() {
-        if (order.length > 0 && confirm('Clear the current order?')) {
+    document.getElementById('clear-order-btn').addEventListener('click', async function() {
+        if (order.length > 0 && await confirmSweet('Are you sure you want to clear the current order?', 'Clear Order?')) {
             order = [];
             renderOrder();
         }

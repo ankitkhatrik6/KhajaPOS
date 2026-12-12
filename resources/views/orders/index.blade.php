@@ -118,7 +118,7 @@
                                     Details
                                 </a>
                                 @if($order->status === 'served' && $order->isBillable() && auth()->user()->canBillOrders())
-                                <form action="{{ route('orders.bill', $order) }}" method="POST" class="inline" onsubmit="return confirm('Send this order to billing?')">
+                                <form action="{{ route('orders.bill', $order) }}" method="POST" class="inline" onclick="return confirmSweet('Send this order to billing?', 'Send to Billing?')">
                                     @csrf
                                     <button type="submit" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] shadow-sm">
                                         Send to Billing
@@ -128,7 +128,7 @@
                                 <span class="px-2 py-1 rounded bg-slate-200 text-slate-600 font-semibold text-[11px]">Awaiting Billing</span>
                                 @endif
                                 @if($order->status === 'pending' || $order->status === 'preparing')
-                                <form action="{{ route('orders.cancel', $order) }}" method="POST" class="inline" onsubmit="return confirm('Cancel this order?')">
+                                <form action="{{ route('orders.cancel', $order) }}" method="POST" class="inline" onclick="return confirmSweet('Cancel this order?', 'Cancel Order?')">
                                     @csrf
                                     <button type="submit" class="px-2 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] shadow-sm">
                                         Cancel

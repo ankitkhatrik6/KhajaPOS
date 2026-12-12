@@ -103,7 +103,7 @@
     <!-- Delete Material: kept outside the update form so its button submits its own DELETE request (Admin only) -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex items-center justify-between">
         <p class="text-xs text-slate-400">Permanently delete this material and its full stock history. Only administrators can delete stock items.</p>
-        <form action="{{ route('inventory.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete this item and all of its stock history? This cannot be undone.')">
+        <form action="{{ route('inventory.destroy', $item->id) }}" method="POST" onclick="return confirmSweet('Are you sure you want to permanently delete this item and all of its stock history? This cannot be undone.', 'Delete Inventory Item?')">
             @csrf
             @method('DELETE')
             <button type="submit" class="text-xs text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1">

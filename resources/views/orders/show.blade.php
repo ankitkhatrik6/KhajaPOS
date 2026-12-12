@@ -12,7 +12,7 @@
         <div class="flex items-center gap-2">
             <a href="{{ route('orders.index') }}" class="px-3 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">Back to Orders</a>
             @if($order->status === 'served' && $order->isBillable() && auth()->user()->canBillOrders())
-            <form action="{{ route('orders.bill', $order) }}" method="POST" class="inline" onsubmit="return confirm('Send this order to billing?')">
+            <form action="{{ route('orders.bill', $order) }}" method="POST" class="inline" onclick="return confirmSweet('Send this order to billing?', 'Send to Billing?')">
                 @csrf
                 <button type="submit" class="px-3 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transition">Send to Billing</button>
             </form>
@@ -20,13 +20,13 @@
             <span class="px-3 py-2 text-xs font-medium bg-slate-100 text-slate-600 rounded-lg">Awaiting Billing</span>
             @endif
             @if(auth()->user()->isWaiter() && $order->status === 'ready')
-            <form action="{{ route('orders.serve', $order) }}" method="POST" class="inline" onsubmit="return confirm('Mark this order as served?')">
+            <form action="{{ route('orders.serve', $order) }}" method="POST" class="inline" onclick="return confirmSweet('Mark this order as served?', 'Mark as Served?')">
                 @csrf
                 <button type="submit" class="px-3 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg shadow-sm transition">Mark as Served</button>
             </form>
             @endif
             @if(in_array($order->status, ['pending', 'preparing']))
-            <form action="{{ route('orders.cancel', $order) }}" method="POST" class="inline" onsubmit="return confirm('Cancel this order?')">
+            <form action="{{ route('orders.cancel', $order) }}" method="POST" class="inline" onclick="return confirmSweet('Cancel this order?', 'Cancel Order?')">
                 @csrf
                 <button type="submit" class="px-3 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow-sm transition">Cancel Order</button>
             </form>
